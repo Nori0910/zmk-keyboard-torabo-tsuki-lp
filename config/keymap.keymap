@@ -8,6 +8,13 @@
 #include <behaviors/hires_dial.dtsi>
 #endif
 
+// Resolve Layer-Tap as hold when another key is pressed first.
+// Keep the original 200 ms timeout for a key held on its own.
+&lt {
+    flavor = "hold-preferred";
+    tapping-term-ms = <200>;
+};
+
 // Custom torabo-tsuki LP (M) layout.
 // Layers: 0=base, 1=symbols, 2=cursor, 3=shortcuts,
 // 4=auto mouse, 5=vertical scroll, 6=horizontal scroll (internal layers).
@@ -15,6 +22,18 @@
 // Non-mouse slots on layer 4 are &none; temp-layer processor deactivates
 // the layer on a key press unless its physical position is excluded.
 / {
+    macros {
+        muhenkan_q: muhenkan_q {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&macro_press &kp INT_MUHENKAN>,
+                       <&macro_tap &kp Q>,
+                       <&macro_release &kp INT_MUHENKAN>;
+        };
+    };
+
     combos {
         compatible = "zmk,combos";
 
@@ -34,7 +53,7 @@
             &kp TAB  &kp Q  &kp W  &kp E  &kp R  &kp Z  &kp Y  &kp U  &kp I  &kp O  &kp MINUS  &kp SEMI
             &kp BSPC  &kp A  &kp S  &kp D  &kp T  &kp G  &none  &none  &kp H  &kp N  &kp K  &kp P  &kp SLASH  &kp SQT
             &kp LSHFT  &kp X  &kp C  &kp V  &kp B  &kp F  &bt BT_SEL 1  &bt BT_SEL 0  &kp J  &kp M  &kp L  &kp COMMA  &kp DOT  &kp INT_RO
-            &kp LCTRL  &kp LGUI  &kp LALT  &kp LS(EQUAL)  &lt 3 LCTRL  &lt 2 INT_MUHENKAN  &lt 1 SPACE  &kp RET  &kp INT_HENKAN  &none  &none  &kp RCTRL  &kp HOME  &kp END
+            &kp LCTRL  &kp LGUI  &kp LC(LS(LA(C)))  &kp LALT  &lt 3 LCTRL  &lt 2 INT_MUHENKAN  &lt 1 SPACE  &kp RET  &kp INT_HENKAN  &none  &none  &kp RCTRL  &kp HOME  &kp END
 #if defined(TORABO_TSUKI_LP_KSCAN_4_DIRECTION_SWITCH)
 &msc SCRL_UP &msc SCRL_DOWN &msc SCRL_LEFT &msc SCRL_RIGHT &mkp MCLK
 #elif defined(TORABO_TSUKI_LP_INPUT_HIRES_DIAL)
@@ -61,7 +80,7 @@
         layer_2 {
             bindings = <
             &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-            &kp HOME  &none  &kp UP  &none  &kp END  &none  &none  &none  &none  &none  &none  &none
+            &kp HOME  &none  &kp UP  &none  &kp END  &muhenkan_q  &none  &none  &none  &none  &none  &none
             &kp DEL  &kp LEFT  &kp DOWN  &kp RIGHT  &none  &kp INT_HENKAN  &none  &none  &none  &none  &none  &none  &none  &none
             &kp LSHIFT  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
             &kp Y  &kp N  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
@@ -76,8 +95,8 @@
         layer_3 {
             bindings = <
             &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-            &kp LC(TAB)  &kp F1  &kp F2  &kp F8  &kp F9  &kp F12  &none  &none  &none  &none  &none  &none
-            &kp LC(W)  &kp LC(A)  &kp LC(S)  &kp F6  &kp F7  &kp F11  &none  &none  &none  &none  &none  &none  &none  &none
+            &kp LC(TAB)  &kp F1  &kp F2  &none  &kp F8  &none  &none  &none  &none  &none  &none  &none
+            &kp LC(W)  &kp LC(A)  &kp LC(S)  &none  &kp F9  &none  &none  &none  &none  &none  &none  &none  &none  &none
             &kp LC(LS(TAB))  &kp LC(X)  &kp LC(C)  &kp LC(V)  &none  &kp LC(F)  &none  &none  &none  &none  &none  &none  &none  &none
             &kp LC(Z)  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
 #if defined(TORABO_TSUKI_LP_KSCAN_4_DIRECTION_SWITCH)
